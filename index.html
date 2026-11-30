@@ -2,354 +2,1035 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#071525">
-<title>FinoraTech Camera Time</title>
+<title>Camera Time</title>
 
 <style>
 *{box-sizing:border-box}
+
+:root{
+  --bg:#071525;
+  --panel:#102238;
+  --accent:#18d6b1;
+  --muted:#9aafc4;
+  --white:#fff;
+}
+
 body{
- margin:0;background:#071525;color:white;
- font-family:Arial,sans-serif;overflow:hidden
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
 }
-.app{height:100dvh;display:flex;flex-direction:column}
+
+.app{
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+
 header{
- height:58px;display:flex;align-items:center;
- justify-content:space-between;padding:0 16px;
- background:#0b1c30;z-index:3
+  height:58px;
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 17px;
+  background:#0b1c30;
+  border-bottom:1px solid #ffffff12;
 }
-.brand{font-weight:bold;font-size:16px}
-.brand span{color:#18d6b1}
+
+.brand{
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+
 .icon{
- border:1px solid #ffffff22;background:#142b43;
- color:white;padding:9px 12px;border-radius:10px
+  background:#142b43;
+  border:1px solid #ffffff20;
+  color:white;
+  padding:10px 13px;
+  border-radius:11px;
+  cursor:pointer;
 }
+
 .camera{
- flex:1;position:relative;background:#000;
- overflow:hidden;display:flex;align-items:center;
- justify-content:center
+  flex:1;
+  position:relative;
+  overflow:hidden;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
 }
+
 video{
- width:100%;height:100%;object-fit:cover;
- position:absolute
+  width:100%;
+  height:100%;
+  object-fit:cover;
 }
+
 .overlay{
- position:absolute;left:14px;right:14px;bottom:18px;
- background:rgba(3,15,29,.77);
- border-left:3px solid #18d6b1;
- border-radius:10px;padding:12px;
- backdrop-filter:blur(7px);
- text-shadow:0 1px 2px #000
+  position:absolute;
+  bottom:16px;
+  left:13px;
+  right:13px;
+  padding:13px;
+  border-radius:12px;
+  background:rgba(3,15,29,.78);
+  border-left:3px solid var(--accent);
+  backdrop-filter:blur(8px);
+  pointer-events:none;
 }
-.logo{color:#18d6b1;font-weight:bold;font-size:12px}
-.bigtime{font-size:27px;font-weight:bold;margin:5px 0}
-.info{font-size:11px;line-height:1.7;color:#e0eaf3}
-.gps{color:#7ce8d1}
+
+.clock{
+  font-size:29px;
+  font-weight:800;
+  letter-spacing:1px;
+  margin-bottom:4px;
+}
+
+.date{
+  font-size:12px;
+  color:#dce9f5;
+  margin-bottom:7px;
+}
+
+.info{
+  font-size:11px;
+  line-height:1.7;
+  color:#e4edf6;
+  overflow-wrap:anywhere;
+}
+
+.gps{
+  color:#78e8d1;
+}
+
 .controls{
- background:#0b1c30;padding:15px 20px 25px;
- display:flex;align-items:center;justify-content:space-around
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  padding:15px 18px 24px;
+  background:#0b1c30;
 }
-.shutter{
- width:70px;height:70px;border-radius:50%;
- background:white;border:5px solid #18d6b1;
- box-shadow:0 0 0 5px #ffffff33
-}
+
 .controlbtn{
- background:#142b43;border:1px solid #ffffff22;
- color:white;border-radius:12px;padding:12px;
- font-size:12px
+  background:#142b43;
+  border:1px solid #ffffff20;
+  color:white;
+  border-radius:12px;
+  padding:12px;
+  font-size:12px;
+  cursor:pointer;
 }
-#settings{
- position:absolute;inset:0;background:#071525;
- z-index:10;padding:22px;display:none;overflow:auto
+
+.shutter{
+  width:72px;
+  height:72px;
+  border-radius:50%;
+  background:white;
+  border:5px solid var(--accent);
+  box-shadow:0 0 0 5px #ffffff25;
+  cursor:pointer;
 }
-#settings h2{font-size:20px}
-label{display:block;color:#9aafc4;font-size:12px;margin:16px 0 7px}
+
+#settings,#historyPage,#preview{
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:var(--bg);
+  padding:20px;
+  overflow:auto;
+  display:none;
+}
+
+.page-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+}
+
+.page-header h2{
+  font-size:19px;
+  letter-spacing:1px;
+}
+
+label{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin:16px 0 7px;
+}
+
 input,select{
- width:100%;padding:13px;background:#102238;
- color:white;border:1px solid #ffffff22;border-radius:10px
+  width:100%;
+  padding:13px;
+  background:#102238;
+  color:white;
+  border:1px solid #ffffff20;
+  border-radius:10px;
+  font-size:14px;
 }
-.close{float:right}
-#preview{
- position:absolute;inset:0;background:#071525;
- z-index:20;display:none;flex-direction:column;
- align-items:center;justify-content:center;padding:20px
-}
-#preview img{width:100%;max-height:70%;object-fit:contain}
-#preview button{margin-top:15px}
+
 button{cursor:pointer}
+
+.save{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:11px;
+  background:linear-gradient(110deg,#18d6b1,#249cff);
+  color:#071525;
+  font-weight:bold;
+  margin-top:22px;
+}
+
+.note{
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.7;
+  margin-top:15px;
+}
+
+#preview{
+  z-index:20;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+}
+
+#photoResult{
+  width:100%;
+  max-height:65%;
+  object-fit:contain;
+  border-radius:12px;
+}
+
+.preview-buttons{
+  width:100%;
+  display:grid;
+  gap:10px;
+  margin-top:18px;
+}
+
+.history-item{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid #ffffff15;
+}
+
+.history-item img{
+  width:65px;
+  height:65px;
+  border-radius:9px;
+  object-fit:cover;
+}
+
+.history-info{
+  flex:1;
+  min-width:0;
+}
+
+.history-info b{font-size:13px}
+.history-info p{
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+.empty{
+  text-align:center;
+  color:var(--muted);
+  padding:30px 10px;
+  font-size:13px;
+}
+
+@media(max-width:400px){
+  .clock{font-size:25px}
+  .brand{font-size:15px}
+}
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
 <header>
- <div class="brand">FINORA<span>TECH</span> · CAMERA TIME</div>
- <button class="icon" onclick="openSettings()">⚙</button>
+  <div class="brand">CAMERA TIME</div>
+  <button class="icon" onclick="openPage('settings')">⚙</button>
 </header>
 
 <main class="camera">
- <video id="video" autoplay playsinline></video>
 
- <div class="overlay">
-  <div class="logo">FINORATECH CAMERA TIME</div>
-  <div class="bigtime" id="clock">00:00:00</div>
-  <div class="info" id="date"></div>
-  <div class="info" id="nameDisplay"></div>
-  <div class="info gps" id="gpsText">📍 Mencari lokasi GPS...</div>
-  <div class="info" id="accuracy"></div>
- </div>
+  <video id="video" autoplay playsinline></video>
+
+  <div class="overlay">
+
+    <div class="clock" id="clock">00:00:00</div>
+
+    <div class="date" id="date">Memuat tanggal...</div>
+
+    <div class="info" id="nameDisplay"></div>
+
+    <div class="info gps" id="gpsText">
+      📍 Mencari lokasi GPS...
+    </div>
+
+    <div class="info" id="accuracy"></div>
+
+  </div>
+
 </main>
 
 <div class="controls">
- <button class="controlbtn" onclick="switchCamera()">↻ Kamera</button>
- <button class="shutter" onclick="takePhoto()" aria-label="Ambil foto"></button>
- <button class="controlbtn" onclick="refreshGPS()">📍 GPS</button>
-</div>
+
+  <button class="controlbtn" onclick="switchCamera()">
+    ↻ Kamera
+  </button>
+
+  <button class="shutter"
+    onclick="takePhoto()"
+    aria-label="Ambil foto">
+  </button>
+
+  <button class="controlbtn" onclick="refreshGPS()">
+    📍 GPS
+  </button>
+
+  <button class="controlbtn" onclick="openPage('history')">
+    ▤
+  </button>
 
 </div>
+</div>
+
+
+<!-- PENGATURAN -->
 
 <div id="settings">
- <button class="icon close" onclick="closeSettings()">Tutup ✕</button>
- <h2>Pengaturan Camera Time</h2>
 
- <label>Nama pengguna</label>
- <input id="userName" placeholder="Nama kamu">
+  <div class="page-header">
+    <h2>Pengaturan</h2>
+    <button class="icon" onclick="closePages()">✕</button>
+  </div>
 
- <label>Format waktu</label>
- <select id="timeFormat">
-  <option value="24">24 Jam</option>
-  <option value="12">12 Jam</option>
- </select>
+  <label>Nama pengguna</label>
+  <input id="userName" placeholder="Masukkan nama">
 
- <label>Ukuran watermark</label>
- <select id="watermarkSize">
-  <option value="small">Kecil</option>
-  <option value="medium" selected>Sedang</option>
-  <option value="large">Besar</option>
- </select>
+  <label>Format waktu</label>
+  <select id="timeFormat">
+    <option value="24">24 Jam</option>
+    <option value="12">12 Jam</option>
+  </select>
 
- <label>Jam masuk (referensi)</label>
- <input type="time" id="workStart" value="08:00">
+  <label>Ukuran watermark</label>
+  <select id="watermarkSize">
+    <option value="small">Kecil</option>
+    <option value="medium">Sedang</option>
+    <option value="large">Besar</option>
+  </select>
 
- <label>Jam pulang (referensi)</label>
- <input type="time" id="workEnd" value="17:00">
+  <label>Jam masuk</label>
+  <input type="time" id="workStart" value="08:00">
 
- <button class="icon" style="width:100%;margin-top:22px"
- onclick="saveSettings()">SIMPAN PENGATURAN</button>
+  <label>Jam pulang</label>
+  <input type="time" id="workEnd" value="17:00">
 
- <p style="font-size:11px;color:#9aafc4;line-height:1.7">
- Waktu foto mengikuti jam perangkat dalam zona WIB.
- Pengaturan jam kerja hanya sebagai referensi.
- GPS memerlukan izin lokasi.
- </p>
+  <button class="save" onclick="saveSettings()">
+    SIMPAN PENGATURAN
+  </button>
+
+  <p class="note">
+    Jam masuk dan pulang digunakan sebagai referensi.
+    Waktu pada foto mengikuti jam aktual perangkat dalam
+    zona WIB. Jam perangkat dapat diubah oleh pengguna.
+  </p>
+
 </div>
 
+
+<!-- RIWAYAT -->
+
+<div id="historyPage">
+
+  <div class="page-header">
+    <h2>Riwayat Foto</h2>
+    <button class="icon" onclick="closePages()">✕</button>
+  </div>
+
+  <div id="historyList">
+    <div class="empty">Belum ada foto.</div>
+  </div>
+
+  <button class="save" onclick="clearHistory()"
+    style="background:#482333;color:white">
+    HAPUS RIWAYAT
+  </button>
+
+</div>
+
+
+<!-- PREVIEW FOTO -->
+
 <div id="preview">
- <h3>Foto berhasil diambil</h3>
- <img id="photoResult">
- <button class="icon" onclick="downloadPhoto()">⬇ SIMPAN FOTO JPG</button>
- <button class="icon" onclick="closePreview()">KEMBALI KE KAMERA</button>
+
+  <h3>Foto berhasil diambil</h3>
+
+  <img id="photoResult">
+
+  <div class="preview-buttons">
+
+    <button class="save" onclick="downloadPhoto()">
+      ⬇ SIMPAN FOTO JPG
+    </button>
+
+    <button class="icon" onclick="closePreview()">
+      KEMBALI KE KAMERA
+    </button>
+
+  </div>
+
 </div>
 
 <canvas id="canvas" style="display:none"></canvas>
 
+
 <script>
+
 const video=document.getElementById("video");
+
 let cameraStream=null;
 let facing="environment";
-let latitude=null,longitude=null,accuracy=null;
+
+let latitude=null;
+let longitude=null;
+let accuracy=null;
+
 let currentPhoto=null;
 
+
+/* WAKTU WIB */
+
 function nowWIB(){
- return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
+  return new Date(
+    new Date().toLocaleString("en-US",{
+      timeZone:"Asia/Jakarta"
+    })
+  );
 }
 
 function updateClock(){
- const now=nowWIB();
- const format=document.getElementById("timeFormat")?.value||"24";
 
- let time=now.toLocaleTimeString("id-ID",{
-  hour:"2-digit",minute:"2-digit",second:"2-digit",
-  hour12:format==="12"
- });
+  const now=nowWIB();
 
- document.getElementById("clock").textContent=time;
- document.getElementById("date").textContent=
-  now.toLocaleDateString("id-ID",{
-   weekday:"long",day:"2-digit",month:"long",year:"numeric"
+  const format=
+    localStorage.getItem("ct_format")||"24";
+
+  const time=now.toLocaleTimeString("id-ID",{
+    hour:"2-digit",
+    minute:"2-digit",
+    second:"2-digit",
+    hour12:format==="12"
   });
+
+  document.getElementById("clock").textContent=time;
+
+  document.getElementById("date").textContent=
+    now.toLocaleDateString("id-ID",{
+      weekday:"long",
+      day:"2-digit",
+      month:"long",
+      year:"numeric"
+    });
+
 }
+
 setInterval(updateClock,1000);
 updateClock();
 
+
+/* KAMERA OTOMATIS */
+
 async function startCamera(){
- try{
-  if(!navigator.mediaDevices?.getUserMedia){
-   throw new Error("Kamera membutuhkan HTTPS dan browser yang mendukung.");
+
+  try{
+
+    if(!navigator.mediaDevices?.getUserMedia){
+      throw new Error(
+        "Kamera membutuhkan HTTPS dan browser yang mendukung."
+      );
+    }
+
+    if(cameraStream){
+      cameraStream.getTracks().forEach(track=>track.stop());
+    }
+
+    cameraStream=await navigator.mediaDevices.getUserMedia({
+
+      audio:false,
+
+      video:{
+        facingMode:{ideal:facing},
+        width:{ideal:1920},
+        height:{ideal:1080}
+      }
+
+    });
+
+    video.srcObject=cameraStream;
+
+    await video.play();
+
+    video.style.transform=
+      facing==="user"?"scaleX(-1)":"none";
+
+  }catch(error){
+
+    alert(
+      "Kamera tidak dapat dibuka: "+
+      error.message+
+      "\nPeriksa izin kamera dan koneksi HTTPS."
+    );
+
   }
-  if(cameraStream){
-   cameraStream.getTracks().forEach(t=>t.stop());
-  }
-  cameraStream=await navigator.mediaDevices.getUserMedia({
-   audio:false,
-   video:{
-    facingMode:{ideal:facing},
-    width:{ideal:1920},
-    height:{ideal:1080}
-   }
-  });
-  video.srcObject=cameraStream;
-  await video.play();
- }catch(e){
-  alert("Kamera tidak dapat dibuka: "+e.message);
- }
+
 }
+
+
+/* GANTI KAMERA */
 
 function switchCamera(){
- facing=facing==="environment"?"user":"environment";
- startCamera();
+
+  facing=
+    facing==="environment"?"user":"environment";
+
+  startCamera();
+
 }
+
+
+/* GPS */
 
 function refreshGPS(){
- if(!navigator.geolocation){
-  document.getElementById("gpsText").textContent="GPS tidak didukung browser";
-  return;
- }
 
- document.getElementById("gpsText").textContent="📍 Mengambil lokasi GPS...";
+  if(!navigator.geolocation){
 
- navigator.geolocation.getCurrentPosition(position=>{
-  latitude=position.coords.latitude;
-  longitude=position.coords.longitude;
-  accuracy=position.coords.accuracy;
+    document.getElementById("gpsText").textContent=
+      "GPS tidak didukung browser.";
+
+    return;
+  }
 
   document.getElementById("gpsText").textContent=
-   `📍 ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+    "📍 Sedang mencari lokasi...";
 
-  document.getElementById("accuracy").textContent=
-   `Akurasi GPS ±${Math.round(accuracy)} meter`;
- },error=>{
-  document.getElementById("gpsText").textContent=
-   "GPS gagal: "+error.message;
- },{
-  enableHighAccuracy:true,
-  timeout:30000,
-  maximumAge:0
- });
+  navigator.geolocation.getCurrentPosition(
+
+    position=>{
+
+      latitude=position.coords.latitude;
+      longitude=position.coords.longitude;
+      accuracy=position.coords.accuracy;
+
+      document.getElementById("gpsText").innerHTML=
+        `📍 ${latitude.toFixed(6)}, ${longitude.toFixed(6)}
+        <br><a style="color:#78e8d1"
+        target="_blank"
+        href="https://www.google.com/maps?q=${latitude},${longitude}">
+        Lihat lokasi peta ↗</a>`;
+
+      document.getElementById("accuracy").textContent=
+        `Akurasi GPS ±${Math.round(accuracy)} meter`;
+
+    },
+
+    error=>{
+
+      latitude=null;
+      longitude=null;
+
+      document.getElementById("gpsText").textContent=
+        "GPS gagal: "+error.message;
+
+    },
+
+    {
+      enableHighAccuracy:true,
+      timeout:30000,
+      maximumAge:0
+    }
+
+  );
+
 }
 
-function openSettings(){
- document.getElementById("settings").style.display="block";
+
+/* PENGATURAN */
+
+function openPage(page){
+
+  document.getElementById(page).style.display="block";
+
 }
-function closeSettings(){
- document.getElementById("settings").style.display="none";
+
+function closePages(){
+
+  document.getElementById("settings").style.display="none";
+  document.getElementById("historyPage").style.display="none";
+
 }
 
 function saveSettings(){
- localStorage.setItem("ft_name",document.getElementById("userName").value);
- localStorage.setItem("ft_format",document.getElementById("timeFormat").value);
- localStorage.setItem("ft_size",document.getElementById("watermarkSize").value);
- localStorage.setItem("ft_start",document.getElementById("workStart").value);
- localStorage.setItem("ft_end",document.getElementById("workEnd").value);
 
- document.getElementById("nameDisplay").textContent=
-  "👤 "+document.getElementById("userName").value;
+  localStorage.setItem(
+    "ct_name",
+    document.getElementById("userName").value
+  );
 
- closeSettings();
- updateClock();
+  localStorage.setItem(
+    "ct_format",
+    document.getElementById("timeFormat").value
+  );
+
+  localStorage.setItem(
+    "ct_size",
+    document.getElementById("watermarkSize").value
+  );
+
+  localStorage.setItem(
+    "ct_start",
+    document.getElementById("workStart").value
+  );
+
+  localStorage.setItem(
+    "ct_end",
+    document.getElementById("workEnd").value
+  );
+
+  updateName();
+  updateClock();
+
+  closePages();
+
+  alert("Pengaturan berhasil disimpan.");
+
 }
 
 function loadSettings(){
- document.getElementById("userName").value=localStorage.getItem("ft_name")||"";
- document.getElementById("timeFormat").value=localStorage.getItem("ft_format")||"24";
- document.getElementById("watermarkSize").value=localStorage.getItem("ft_size")||"medium";
- document.getElementById("workStart").value=localStorage.getItem("ft_start")||"08:00";
- document.getElementById("workEnd").value=localStorage.getItem("ft_end")||"17:00";
 
- document.getElementById("nameDisplay").textContent=
-  "👤 "+document.getElementById("userName").value;
+  document.getElementById("userName").value=
+    localStorage.getItem("ct_name")||"";
+
+  document.getElementById("timeFormat").value=
+    localStorage.getItem("ct_format")||"24";
+
+  document.getElementById("watermarkSize").value=
+    localStorage.getItem("ct_size")||"medium";
+
+  document.getElementById("workStart").value=
+    localStorage.getItem("ct_start")||"08:00";
+
+  document.getElementById("workEnd").value=
+    localStorage.getItem("ct_end")||"17:00";
+
+  updateName();
+
 }
+
+function updateName(){
+
+  const name=localStorage.getItem("ct_name")||"";
+
+  document.getElementById("nameDisplay").textContent=
+    name?"👤 "+name:"";
+
+}
+
+
+/* STATUS JAM KERJA */
+
+function getStatus(){
+
+  const now=nowWIB();
+
+  const current=now.getHours()*60+now.getMinutes();
+
+  const start=
+    localStorage.getItem("ct_start")||"08:00";
+
+  const startParts=start.split(":");
+
+  const startMinutes=
+    Number(startParts[0])*60+Number(startParts[1]);
+
+  return current<=startMinutes
+    ?"TEPAT WAKTU"
+    :"TERLAMBAT";
+
+}
+
+
+/* AMBIL FOTO */
 
 function takePhoto(){
- if(!cameraStream||!video.videoWidth){
-  alert("Kamera belum siap.");
-  return;
- }
- if(latitude===null){
-  alert("Lokasi GPS belum ditemukan. Tekan tombol GPS dahulu.");
-  refreshGPS();
-  return;
- }
 
- const canvas=document.getElementById("canvas");
- const ctx=canvas.getContext("2d");
- canvas.width=video.videoWidth;
- canvas.height=video.videoHeight;
+  if(!cameraStream||!video.videoWidth){
 
- ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    alert("Kamera belum siap.");
+    return;
 
- const w=canvas.width,h=canvas.height;
- const size=document.getElementById("watermarkSize").value;
- const factor=size==="small"?0.65:size==="large"?1.25:1;
- const pad=w*0.04;
- const bar=h*0.25;
+  }
 
- ctx.fillStyle="rgba(2,13,26,.82)";
- ctx.fillRect(0,h-bar,w,bar);
+  if(latitude===null){
 
- ctx.fillStyle="#18d6b1";
- ctx.font=`bold ${Math.round(w*.027*factor)}px Arial`;
- ctx.fillText("FINORATECH CAMERA TIME",pad,h-bar+bar*.19);
+    alert("GPS belum ditemukan. Silakan coba lagi.");
+    refreshGPS();
+    return;
 
- ctx.fillStyle="white";
- ctx.font=`bold ${Math.round(w*.043*factor)}px Arial`;
- ctx.fillText(document.getElementById("userName").value||"FinoraTech User",pad,h-bar+bar*.43);
+  }
 
- ctx.font=`${Math.round(w*.027*factor)}px Arial`;
- ctx.fillText(
-  nowWIB().toLocaleDateString("id-ID",{dateStyle:"full"})+
-  " • "+document.getElementById("clock").textContent+" WIB",
-  pad,h-bar+bar*.64
- );
+  const canvas=document.getElementById("canvas");
 
- ctx.fillStyle="#7ce8d1";
- ctx.fillText(
-  `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
-  pad,h-bar+bar*.83
- );
+  const ctx=canvas.getContext("2d");
 
- ctx.fillStyle="#ffffff";
- ctx.font=`${Math.round(w*.019)}px Arial`;
- ctx.fillText(
-  `Akurasi ±${Math.round(accuracy)} meter`,
-  pad,h-bar+bar*.96
- );
+  const width=video.videoWidth;
+  const height=video.videoHeight;
 
- currentPhoto=canvas.toDataURL("image/jpeg",.94);
- document.getElementById("photoResult").src=currentPhoto;
- document.getElementById("preview").style.display="flex";
+  canvas.width=width;
+  canvas.height=height;
+
+  if(facing==="user"){
+
+    ctx.save();
+    ctx.translate(width,0);
+    ctx.scale(-1,1);
+    ctx.drawImage(video,0,0,width,height);
+    ctx.restore();
+
+  }else{
+
+    ctx.drawImage(video,0,0,width,height);
+
+  }
+
+
+  /* WATERMARK */
+
+  const size=
+    localStorage.getItem("ct_size")||"medium";
+
+  const factor=
+    size==="small"?.75:
+    size==="large"?1.25:1;
+
+  const pad=width*.04;
+  const bar=height*.25;
+  const y=height-bar;
+
+  const gradient=ctx.createLinearGradient(
+    0,y,0,height
+  );
+
+  gradient.addColorStop(0,"rgba(3,15,29,.65)");
+  gradient.addColorStop(1,"rgba(3,15,29,.95)");
+
+  ctx.fillStyle=gradient;
+  ctx.fillRect(0,y,width,bar);
+
+
+  /* NAMA WATERMARK */
+
+  ctx.fillStyle="#18d6b1";
+
+  ctx.font=
+    `bold ${Math.round(width*.027*factor)}px Arial`;
+
+  ctx.fillText(
+    "CAMERA TIME",
+    pad,y+bar*.20
+  );
+
+
+  /* NAMA PENGGUNA */
+
+  const name=
+    localStorage.getItem("ct_name")||"";
+
+  ctx.fillStyle="#ffffff";
+
+  ctx.font=
+    `bold ${Math.round(width*.04*factor)}px Arial`;
+
+  ctx.fillText(
+    name,
+    pad,y+bar*.43
+  );
+
+
+  /* TANGGAL DAN JAM */
+
+  const now=nowWIB();
+
+  const date=now.toLocaleDateString("id-ID",{
+    weekday:"long",
+    day:"2-digit",
+    month:"long",
+    year:"numeric"
+  });
+
+  const time=now.toLocaleTimeString("id-ID",{
+    hour:"2-digit",
+    minute:"2-digit",
+    second:"2-digit",
+    hour12:
+      localStorage.getItem("ct_format")==="12"
+  });
+
+  ctx.font=
+    `${Math.round(width*.026)}px Arial`;
+
+  ctx.fillStyle="#e5edf6";
+
+  ctx.fillText(
+    `${date} • ${time} WIB`,
+    pad,y+bar*.65
+  );
+
+
+  /* KOORDINAT GPS */
+
+  ctx.fillStyle="#78e8d1";
+
+  ctx.fillText(
+    `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
+    pad,y+bar*.83
+  );
+
+
+  /* AKURASI */
+
+  ctx.fillStyle="#ffffff";
+
+  ctx.font=
+    `${Math.round(width*.019)}px Arial`;
+
+  ctx.fillText(
+    `Akurasi GPS ±${Math.round(accuracy)} meter`,
+    pad,y+bar*.96
+  );
+
+
+  currentPhoto=canvas.toDataURL("image/jpeg",.94);
+
+  document.getElementById("photoResult").src=
+    currentPhoto;
+
+  document.getElementById("preview").style.display="flex";
+
+  saveHistory({
+
+    id:Date.now(),
+    name:name,
+    date:date,
+    time:time,
+    image:currentPhoto
+
+  });
+
 }
+
+
+/* SIMPAN FOTO */
 
 function downloadPhoto(){
- if(!currentPhoto)return;
- const a=document.createElement("a");
- a.href=currentPhoto;
- a.download="FinoraTech_CameraTime_"+Date.now()+".jpg";
- a.click();
+
+  if(!currentPhoto)return;
+
+  const a=document.createElement("a");
+
+  a.href=currentPhoto;
+
+  a.download=
+    "CameraTime_"+Date.now()+".jpg";
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
 }
+
 function closePreview(){
- document.getElementById("preview").style.display="none";
+
+  document.getElementById("preview").style.display="none";
+
 }
+
+
+/* RIWAYAT */
+
+function getHistory(){
+
+  try{
+
+    return JSON.parse(
+      localStorage.getItem("ct_history")||"[]"
+    );
+
+  }catch(e){
+
+    return [];
+
+  }
+
+}
+
+function saveHistory(item){
+
+  let history=getHistory();
+
+  history.unshift(item);
+
+  history=history.slice(0,4);
+
+  try{
+
+    localStorage.setItem(
+      "ct_history",
+      JSON.stringify(history)
+    );
+
+  }catch(e){
+
+    alert(
+      "Penyimpanan riwayat penuh. Unduh foto agar tidak hilang."
+    );
+
+  }
+
+}
+
+function renderHistory(){
+
+  const history=getHistory();
+
+  const container=
+    document.getElementById("historyList");
+
+  if(!history.length){
+
+    container.innerHTML=
+      '<div class="empty">Belum ada foto.</div>';
+
+    return;
+
+  }
+
+  container.innerHTML=history.map(item=>`
+
+    <div class="history-item">
+
+      <img src="${item.image}">
+
+      <div class="history-info">
+
+        <b>${escapeHTML(item.name||"Pengguna")}</b>
+
+        <p>
+          ${escapeHTML(item.date)}<br>
+          ${escapeHTML(item.time)}
+        </p>
+
+      </div>
+
+      <button class="icon"
+        onclick="downloadHistory(${item.id})">
+        JPG
+      </button>
+
+    </div>
+
+  `).join("");
+
+}
+
+function escapeHTML(value){
+
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+
+}
+
+function downloadHistory(id){
+
+  const item=getHistory().find(x=>x.id===id);
+
+  if(!item)return;
+
+  const a=document.createElement("a");
+
+  a.href=item.image;
+
+  a.download="CameraTime_"+item.id+".jpg";
+
+  a.click();
+
+}
+
+function clearHistory(){
+
+  if(confirm("Hapus seluruh riwayat foto?")){
+
+    localStorage.removeItem("ct_history");
+
+    renderHistory();
+
+  }
+
+}
+
+
+/* INISIALISASI */
 
 loadSettings();
+
+renderHistory();
+
 startCamera();
+
 refreshGPS();
 
+
+/* AKTIFKAN KEMBALI SAAT KEMBALI KE HALAMAN */
+
 document.addEventListener("visibilitychange",()=>{
- if(!document.hidden&&!cameraStream)startCamera();
+
+  if(!document.hidden){
+
+    if(!cameraStream){
+      startCamera();
+    }
+
+    refreshGPS();
+
+  }
+
 });
+
 </script>
+
 </body>
 </html>
