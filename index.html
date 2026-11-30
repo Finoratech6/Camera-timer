@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071525">
+<title>FinoraTech Camera Time</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071525;color:white;
+ font-family:Arial,sans-serif;overflow:hidden
+}
+.app{height:100dvh;display:flex;flex-direction:column}
+header{
+ height:58px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 16px;
+ background:#0b1c30;z-index:3
+}
+.brand{font-weight:bold;font-size:16px}
+.brand span{color:#18d6b1}
+.icon{
+ border:1px solid #ffffff22;background:#142b43;
+ color:white;padding:9px 12px;border-radius:10px
+}
+.camera{
+ flex:1;position:relative;background:#000;
+ overflow:hidden;display:flex;align-items:center;
+ justify-content:center
+}
+video{
+ width:100%;height:100%;object-fit:cover;
+ position:absolute
+}
+.overlay{
+ position:absolute;left:14px;right:14px;bottom:18px;
+ background:rgba(3,15,29,.77);
+ border-left:3px solid #18d6b1;
+ border-radius:10px;padding:12px;
+ backdrop-filter:blur(7px);
+ text-shadow:0 1px 2px #000
+}
+.logo{color:#18d6b1;font-weight:bold;font-size:12px}
+.bigtime{font-size:27px;font-weight:bold;margin:5px 0}
+.info{font-size:11px;line-height:1.7;color:#e0eaf3}
+.gps{color:#7ce8d1}
+.controls{
+ background:#0b1c30;padding:15px 20px 25px;
+ display:flex;align-items:center;justify-content:space-around
+}
+.shutter{
+ width:70px;height:70px;border-radius:50%;
+ background:white;border:5px solid #18d6b1;
+ box-shadow:0 0 0 5px #ffffff33
+}
+.controlbtn{
+ background:#142b43;border:1px solid #ffffff22;
+ color:white;border-radius:12px;padding:12px;
+ font-size:12px
+}
+#settings{
+ position:absolute;inset:0;background:#071525;
+ z-index:10;padding:22px;display:none;overflow:auto
+}
+#settings h2{font-size:20px}
+label{display:block;color:#9aafc4;font-size:12px;margin:16px 0 7px}
+input,select{
+ width:100%;padding:13px;background:#102238;
+ color:white;border:1px solid #ffffff22;border-radius:10px
+}
+.close{float:right}
+#preview{
+ position:absolute;inset:0;background:#071525;
+ z-index:20;display:none;flex-direction:column;
+ align-items:center;justify-content:center;padding:20px
+}
+#preview img{width:100%;max-height:70%;object-fit:contain}
+#preview button{margin-top:15px}
+button{cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="brand">FINORA<span>TECH</span> · CAMERA TIME</div>
+ <button class="icon" onclick="openSettings()">⚙</button>
+</header>
+
+<main class="camera">
+ <video id="video" autoplay playsinline></video>
+
+ <div class="overlay">
+  <div class="logo">FINORATECH CAMERA TIME</div>
+  <div class="bigtime" id="clock">00:00:00</div>
+  <div class="info" id="date"></div>
+  <div class="info" id="nameDisplay"></div>
+  <div class="info gps" id="gpsText">📍 Mencari lokasi GPS...</div>
+  <div class="info" id="accuracy"></div>
+ </div>
+</main>
+
+<div class="controls">
+ <button class="controlbtn" onclick="switchCamera()">↻ Kamera</button>
+ <button class="shutter" onclick="takePhoto()" aria-label="Ambil foto"></button>
+ <button class="controlbtn" onclick="refreshGPS()">📍 GPS</button>
+</div>
+
+</div>
+
+<div id="settings">
+ <button class="icon close" onclick="closeSettings()">Tutup ✕</button>
+ <h2>Pengaturan Camera Time</h2>
+
+ <label>Nama pengguna</label>
+ <input id="userName" placeholder="Nama kamu">
+
+ <label>Format waktu</label>
+ <select id="timeFormat">
+  <option value="24">24 Jam</option>
+  <option value="12">12 Jam</option>
+ </select>
+
+ <label>Ukuran watermark</label>
+ <select id="watermarkSize">
+  <option value="small">Kecil</option>
+  <option value="medium" selected>Sedang</option>
+  <option value="large">Besar</option>
+ </select>
+
+ <label>Jam masuk (referensi)</label>
+ <input type="time" id="workStart" value="08:00">
+
+ <label>Jam pulang (referensi)</label>
+ <input type="time" id="workEnd" value="17:00">
+
+ <button class="icon" style="width:100%;margin-top:22px"
+ onclick="saveSettings()">SIMPAN PENGATURAN</button>
+
+ <p style="font-size:11px;color:#9aafc4;line-height:1.7">
+ Waktu foto mengikuti jam perangkat dalam zona WIB.
+ Pengaturan jam kerja hanya sebagai referensi.
+ GPS memerlukan izin lokasi.
+ </p>
+</div>
+
+<div id="preview">
+ <h3>Foto berhasil diambil</h3>
+ <img id="photoResult">
+ <button class="icon" onclick="downloadPhoto()">⬇ SIMPAN FOTO JPG</button>
+ <button class="icon" onclick="closePreview()">KEMBALI KE KAMERA</button>
+</div>
+
+<canvas id="canvas" style="display:none"></canvas>
+
+<script>
+const video=document.getElementById("video");
+let cameraStream=null;
+let facing="environment";
+let latitude=null,longitude=null,accuracy=null;
+let currentPhoto=null;
+
+function nowWIB(){
+ return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Jakarta"}));
+}
+
+function updateClock(){
+ const now=nowWIB();
+ const format=document.getElementById("timeFormat")?.value||"24";
+
+ let time=now.toLocaleTimeString("id-ID",{
+  hour:"2-digit",minute:"2-digit",second:"2-digit",
+  hour12:format==="12"
+ });
+
+ document.getElementById("clock").textContent=time;
+ document.getElementById("date").textContent=
+  now.toLocaleDateString("id-ID",{
+   weekday:"long",day:"2-digit",month:"long",year:"numeric"
+  });
+}
+setInterval(updateClock,1000);
+updateClock();
+
+async function startCamera(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia){
+   throw new Error("Kamera membutuhkan HTTPS dan browser yang mendukung.");
+  }
+  if(cameraStream){
+   cameraStream.getTracks().forEach(t=>t.stop());
+  }
+  cameraStream=await navigator.mediaDevices.getUserMedia({
+   audio:false,
+   video:{
+    facingMode:{ideal:facing},
+    width:{ideal:1920},
+    height:{ideal:1080}
+   }
+  });
+  video.srcObject=cameraStream;
+  await video.play();
+ }catch(e){
+  alert("Kamera tidak dapat dibuka: "+e.message);
+ }
+}
+
+function switchCamera(){
+ facing=facing==="environment"?"user":"environment";
+ startCamera();
+}
+
+function refreshGPS(){
+ if(!navigator.geolocation){
+  document.getElementById("gpsText").textContent="GPS tidak didukung browser";
+  return;
+ }
+
+ document.getElementById("gpsText").textContent="📍 Mengambil lokasi GPS...";
+
+ navigator.geolocation.getCurrentPosition(position=>{
+  latitude=position.coords.latitude;
+  longitude=position.coords.longitude;
+  accuracy=position.coords.accuracy;
+
+  document.getElementById("gpsText").textContent=
+   `📍 ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+
+  document.getElementById("accuracy").textContent=
+   `Akurasi GPS ±${Math.round(accuracy)} meter`;
+ },error=>{
+  document.getElementById("gpsText").textContent=
+   "GPS gagal: "+error.message;
+ },{
+  enableHighAccuracy:true,
+  timeout:30000,
+  maximumAge:0
+ });
+}
+
+function openSettings(){
+ document.getElementById("settings").style.display="block";
+}
+function closeSettings(){
+ document.getElementById("settings").style.display="none";
+}
+
+function saveSettings(){
+ localStorage.setItem("ft_name",document.getElementById("userName").value);
+ localStorage.setItem("ft_format",document.getElementById("timeFormat").value);
+ localStorage.setItem("ft_size",document.getElementById("watermarkSize").value);
+ localStorage.setItem("ft_start",document.getElementById("workStart").value);
+ localStorage.setItem("ft_end",document.getElementById("workEnd").value);
+
+ document.getElementById("nameDisplay").textContent=
+  "👤 "+document.getElementById("userName").value;
+
+ closeSettings();
+ updateClock();
+}
+
+function loadSettings(){
+ document.getElementById("userName").value=localStorage.getItem("ft_name")||"";
+ document.getElementById("timeFormat").value=localStorage.getItem("ft_format")||"24";
+ document.getElementById("watermarkSize").value=localStorage.getItem("ft_size")||"medium";
+ document.getElementById("workStart").value=localStorage.getItem("ft_start")||"08:00";
+ document.getElementById("workEnd").value=localStorage.getItem("ft_end")||"17:00";
+
+ document.getElementById("nameDisplay").textContent=
+  "👤 "+document.getElementById("userName").value;
+}
+
+function takePhoto(){
+ if(!cameraStream||!video.videoWidth){
+  alert("Kamera belum siap.");
+  return;
+ }
+ if(latitude===null){
+  alert("Lokasi GPS belum ditemukan. Tekan tombol GPS dahulu.");
+  refreshGPS();
+  return;
+ }
+
+ const canvas=document.getElementById("canvas");
+ const ctx=canvas.getContext("2d");
+ canvas.width=video.videoWidth;
+ canvas.height=video.videoHeight;
+
+ ctx.drawImage(video,0,0,canvas.width,canvas.height);
+
+ const w=canvas.width,h=canvas.height;
+ const size=document.getElementById("watermarkSize").value;
+ const factor=size==="small"?0.65:size==="large"?1.25:1;
+ const pad=w*0.04;
+ const bar=h*0.25;
+
+ ctx.fillStyle="rgba(2,13,26,.82)";
+ ctx.fillRect(0,h-bar,w,bar);
+
+ ctx.fillStyle="#18d6b1";
+ ctx.font=`bold ${Math.round(w*.027*factor)}px Arial`;
+ ctx.fillText("FINORATECH CAMERA TIME",pad,h-bar+bar*.19);
+
+ ctx.fillStyle="white";
+ ctx.font=`bold ${Math.round(w*.043*factor)}px Arial`;
+ ctx.fillText(document.getElementById("userName").value||"FinoraTech User",pad,h-bar+bar*.43);
+
+ ctx.font=`${Math.round(w*.027*factor)}px Arial`;
+ ctx.fillText(
+  nowWIB().toLocaleDateString("id-ID",{dateStyle:"full"})+
+  " • "+document.getElementById("clock").textContent+" WIB",
+  pad,h-bar+bar*.64
+ );
+
+ ctx.fillStyle="#7ce8d1";
+ ctx.fillText(
+  `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`,
+  pad,h-bar+bar*.83
+ );
+
+ ctx.fillStyle="#ffffff";
+ ctx.font=`${Math.round(w*.019)}px Arial`;
+ ctx.fillText(
+  `Akurasi ±${Math.round(accuracy)} meter`,
+  pad,h-bar+bar*.96
+ );
+
+ currentPhoto=canvas.toDataURL("image/jpeg",.94);
+ document.getElementById("photoResult").src=currentPhoto;
+ document.getElementById("preview").style.display="flex";
+}
+
+function downloadPhoto(){
+ if(!currentPhoto)return;
+ const a=document.createElement("a");
+ a.href=currentPhoto;
+ a.download="FinoraTech_CameraTime_"+Date.now()+".jpg";
+ a.click();
+}
+function closePreview(){
+ document.getElementById("preview").style.display="none";
+}
+
+loadSettings();
+startCamera();
+refreshGPS();
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden&&!cameraStream)startCamera();
+});
+</script>
+</body>
+</html>
